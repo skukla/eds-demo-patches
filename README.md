@@ -185,6 +185,8 @@ define; a theme that defines the original name keeps its own.
   labels sat on the white page. Falls back to `--color-brand-700`. The hover and
   selected tabs use the same name for their text, but an empty text colour falls
   back to the page's own dark grey, which reads, so they are left alone.
+- **`demo-team-table-stripe-colour`** — `blocks/table/table.css`. The striped
+  style's rows had no colour (`--light-color`). Falls back to `--color-neutral-200`.
 
 Demo Builder writes these into Starter storefronts too, which install the same
 library: it applies every patch in its shipped ledgers wherever the patch's text

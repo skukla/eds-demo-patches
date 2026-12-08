@@ -100,6 +100,15 @@
             "replacement": "  padding: 15px 30px;\n  background-color: var(--color-brand-1000, var(--color-brand-700));",
             "exit": "Retires when the demo team fixes the block in demo-system-stores/accs-citisignal: the daily gate then finds the replacement already there and removes the patch, or flags it if they fix it another way. Owner chose to fix it on our side (2026-12-08).",
             "critical": false
+        },
+        {
+            "id": "demo-team-table-stripe-colour",
+            "target": "blocks/table/table.css",
+            "description": "Give the demo team's Table block's striped rows a colour. They use --light-color, which the B2B template never defines, so the stripes did not show. Falls back to the template's light grey; a theme that defines --light-color keeps its own (EDS-83).",
+            "precondition": ".table.striped tbody tr:nth-child(odd) {\n  background-color: var(--light-color);",
+            "replacement": ".table.striped tbody tr:nth-child(odd) {\n  background-color: var(--light-color, var(--color-neutral-200));",
+            "exit": "Retires when the demo team fixes the block in demo-system-stores/accs-citisignal: the daily gate then finds the replacement already there and removes the patch, or flags it if they fix it another way. Owner chose to fix it on our side (2026-12-08).",
+            "critical": false
         }
     ],
     "lkgFile": "b2b/last-known-good",
