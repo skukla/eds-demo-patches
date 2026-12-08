@@ -20,14 +20,18 @@ const valid = (over = {}) => ({
     ...over,
 });
 
+// A sample of the targets the ledgers name (2026-12-08), not a complete list:
+// the validator's own run over every ledger in CI is what checks them all.
 test('accepts the targets the live ledgers actually use', () => {
     for (const target of [
-        'blocks/commerce-account-sidebar/commerce-account-sidebar.js',
         'blocks/header/header.js',
+        'blocks/product-list-page/product-list-page.js',
         'blocks/product-teaser/product-teaser.js',
+        'blocks/table/table.css',
+        'blocks/tabs/tabs.css',
         'scripts/__dropins__/tools/lib/aem/assets.js',
         'scripts/commerce.js',
-        'scripts/scripts.js',
+        'scripts/initializers/pdp.js',
     ]) {
         assert.equal(checkPatchTarget(target).allowed, true, target);
     }
