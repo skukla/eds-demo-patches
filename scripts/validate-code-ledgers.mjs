@@ -35,6 +35,10 @@ import { join } from 'node:path';
  *  from matching `blocks`. */
 const ALLOWED_PREFIXES = ['blocks/', 'scripts/'];
 const ALLOWED_EXTENSION = '.js';
+/** A block's own stylesheet. Its JavaScript can already set any style, so this lets a patch
+ *  do nothing it could not do before (EDS-82, EDS-83 in skukla/demo-builder-vscode). */
+const BLOCK_STYLESHEET_PREFIX = 'blocks/';
+const BLOCK_STYLESHEET_EXTENSION = '.css';
 
 /** Generous ceiling — real replacements run to a few thousand characters. */
 const MAX_REPLACEMENT_CHARS = 20000;
@@ -61,8 +65,18 @@ export function checkPatchTarget(target) {
             reason: `'${target}' is outside ${ALLOWED_PREFIXES.join(', ')}`,
         };
     }
+    if (target.endsWith(BLOCK_STYLESHEET_EXTENSION)) {
+        if (target.startsWith(BLOCK_STYLESHEET_PREFIX)) return { allowed: true };
+        return {
+            allowed: false,
+            reason: `'${target}' is a stylesheet outside ${BLOCK_STYLESHEET_PREFIX}`,
+        };
+    }
     if (!target.endsWith(ALLOWED_EXTENSION)) {
-        return { allowed: false, reason: `'${target}' is not a ${ALLOWED_EXTENSION} file` };
+        return {
+            allowed: false,
+            reason: `'${target}' is not a ${ALLOWED_EXTENSION} file (or a ${BLOCK_STYLESHEET_EXTENSION} file under ${BLOCK_STYLESHEET_PREFIX})`,
+        };
     }
     return { allowed: true };
 }

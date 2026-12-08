@@ -174,7 +174,24 @@ seconds while their data loaded. These draw Adobe's own drop-in skeletons instea
   product-details section is shown. `aem/lcp` still fires once the product is in,
   and a failed product initializer still shows the 418 page.
 
-`product-teaser*` patches target a demo-team block (sourced live from
+#### Demo-team block colours (C)
+
+The demo team's blocks use colour names the B2B template never defines, so the
+colour came out empty. Each patch adds a fallback to a colour the template does
+define; a theme that defines the original name keeps its own.
+
+- **`demo-team-tabs-colour`** — `blocks/tabs/tabs.css`. Inactive tabs had no
+  background (`--color-brand-1000`; the template stops at `-700`), so their white
+  labels sat on the white page. Falls back to `--color-brand-700`. The hover and
+  selected tabs use the same name for their text, but an empty text colour falls
+  back to the page's own dark grey, which reads, so they are left alone.
+
+Demo Builder writes these into Starter storefronts too, which install the same
+library: it applies every patch in its shipped ledgers wherever the patch's text
+is found exactly once. They are kept out of the `b2b` ledger because the canary
+storefront has no demo-team blocks to check them on.
+
+`product-teaser*` and `demo-team-*` patches target a demo-team block (sourced live from
 `demo-system-stores/accs-citisignal`, not canonical) and apply post-install. The
 gate resolves each target against canonical first, then the block source.
 
