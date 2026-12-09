@@ -91,6 +91,24 @@
             "replacement": "      // Demo Builder: modal.js has no openModal. It exports createModal, which takes the\n      // dialog's content, so load the linked page first. A page that cannot be shown this way\n      // (missing, another store's, another site's) opens as a page.\n      if (origin.dataset.modalOpening) return;\n      origin.dataset.modalOpening = 'true';\n      try {\n        const url = new URL(origin.href);\n        const root = getRootPath().replace(/\\/$/, '');\n        if (url.origin !== window.location.origin || !url.pathname.startsWith(`${root}/`)) {\n          throw new Error('not a page of this store');\n        }\n        const [{ default: createModal }, { loadFragment }] = await Promise.all([\n          import(`${window.hlx.codeBasePath}/blocks/modal/modal.js`),\n          import(`${window.hlx.codeBasePath}/blocks/fragment/fragment.js`),\n        ]);\n        const content = await loadFragment(url.pathname.slice(root.length));\n        if (!content) throw new Error('page not found');\n        const modal = await createModal([...content.childNodes]);\n        modal.showModal();\n      } catch (error) {\n        console.warn(`Could not open ${origin.href} as a pop-up:`, error);\n        window.location.assign(origin.href);\n      } finally {\n        delete origin.dataset.modalOpening;\n      }",
             "exit": "Retires when Adobe fixes this itself: the daily gate then finds the replacement already present and removes the patch. Not filed upstream (owner, 2026-10-16).",
             "critical": false
+        },
+        {
+            "id": "demo-team-tabs-colour",
+            "target": "blocks/tabs/tabs.css",
+            "description": "Give the demo team's Tabs block a background for its inactive tabs. It uses --color-brand-1000, which the B2B template never defines (it has --color-brand-300 to -700), so the background was empty and the tabs' white labels sat on the white page. Falls back to the template's darkest brand colour; a theme that defines --color-brand-1000 keeps its own (EDS-82).",
+            "precondition": "  padding: 15px 30px;\n  background-color: var(--color-brand-1000);",
+            "replacement": "  padding: 15px 30px;\n  background-color: var(--color-brand-1000, var(--color-brand-700));",
+            "exit": "Retires when the demo team fixes the block in demo-system-stores/accs-citisignal: the daily gate then finds the replacement already there and removes the patch, or flags it if they fix it another way. Owner chose to fix it on our side (2026-12-08).",
+            "critical": false
+        },
+        {
+            "id": "demo-team-table-stripe-colour",
+            "target": "blocks/table/table.css",
+            "description": "Give the demo team's Table block's striped rows a colour. They use --light-color, which the B2B template never defines, so the stripes did not show. Falls back to the template's light grey; a theme that defines --light-color keeps its own (EDS-83).",
+            "precondition": ".table.striped tbody tr:nth-child(odd) {\n  background-color: var(--light-color);",
+            "replacement": ".table.striped tbody tr:nth-child(odd) {\n  background-color: var(--light-color, var(--color-neutral-200));",
+            "exit": "Retires when the demo team fixes the block in demo-system-stores/accs-citisignal: the daily gate then finds the replacement already there and removes the patch, or flags it if they fix it another way. Owner chose to fix it on our side (2026-12-08).",
+            "critical": false
         }
     ],
     "lkgFile": "b2b/last-known-good",

@@ -20,14 +20,18 @@ const valid = (over = {}) => ({
     ...over,
 });
 
+// A sample of the targets the ledgers name (2026-12-08), not a complete list:
+// the validator's own run over every ledger in CI is what checks them all.
 test('accepts the targets the live ledgers actually use', () => {
     for (const target of [
-        'blocks/commerce-account-sidebar/commerce-account-sidebar.js',
         'blocks/header/header.js',
+        'blocks/product-list-page/product-list-page.js',
         'blocks/product-teaser/product-teaser.js',
+        'blocks/table/table.css',
+        'blocks/tabs/tabs.css',
         'scripts/__dropins__/tools/lib/aem/assets.js',
         'scripts/commerce.js',
-        'scripts/scripts.js',
+        'scripts/initializers/pdp.js',
     ]) {
         assert.equal(checkPatchTarget(target).allowed, true, target);
     }
@@ -62,6 +66,21 @@ test('refuses anything outside the two prefixes, including near-misses', () => {
 test('refuses non-JavaScript even under an allowed prefix', () => {
     assert.equal(checkPatchTarget('scripts/styles.css').allowed, false);
     assert.equal(checkPatchTarget('blocks/header/header.json').allowed, false);
+    assert.equal(checkPatchTarget('blocks/tabs/tabs.html').allowed, false);
+});
+
+test("accepts a block's own stylesheet", () => {
+    // A block's JavaScript can already set any style, so its stylesheet lets a patch do
+    // nothing it could not do before. The demo team's tabs and table use colours the B2B
+    // template never defines (EDS-82, EDS-83 in skukla/demo-builder-vscode).
+    assert.equal(checkPatchTarget('blocks/tabs/tabs.css').allowed, true);
+    assert.equal(checkPatchTarget('blocks/table/table.css').allowed, true);
+});
+
+test('refuses a stylesheet outside blocks/, and says why', () => {
+    const verdict = checkPatchTarget('scripts/styles.css');
+    assert.equal(verdict.allowed, false);
+    assert.match(verdict.reason, /blocks\//);
 });
 
 test('accepts a well-formed ledger', () => {

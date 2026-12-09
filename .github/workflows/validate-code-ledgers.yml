@@ -4,7 +4,8 @@ name: Validate code ledgers
 #
 # Code patches are written into colleagues' storefront repos by the Demo Builder
 # extension and run in demo audiences' browsers. This blocks a ledger entry that
-# names anything outside storefront JavaScript — `package.json` (arbitrary code
+# names anything outside storefront JavaScript and block stylesheets
+# (`blocks/**/*.css`) — `package.json` (arbitrary code
 # at install time) and `.github/workflows/*` (that repo's CI secrets) being the
 # two that matter.
 #
