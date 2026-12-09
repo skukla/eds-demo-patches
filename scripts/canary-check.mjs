@@ -46,6 +46,7 @@ const BEHAVIOUR_CHECKED = new Set([
     'pdp-empty-data-redirect',
     'plp-search-skeleton',
     'pdp-loading-skeleton',
+    'modal-links-open',
 ]);
 
 const WORKS = 'works';
@@ -256,6 +257,57 @@ async function checkProductSkeleton(browser) {
     }
 }
 
+/**
+ * A link to a /modals/ page opens it in a dialog, which closes and opens again. No canary page
+ * has such a link, so the link is added to the home page and its page is served here.
+ */
+async function checkModalLink(browser) {
+    const id = 'modal-links-open';
+    const page = await (await newContext(browser)).newPage();
+    const text = 'Canary pop-up';
+    await page.route((url) => url.pathname.endsWith('/modals/canary.plain.html'), (route) =>
+        route.fulfill({ status: 200, contentType: 'text/html', body: `<div><p>${text}</p></div>` }));
+    try {
+        await open(page, '/');
+        const before = page.url();
+        await page.evaluate(() => {
+            const link = document.createElement('a');
+            link.id = 'canary-modal-link';
+            link.href = '/modals/canary';
+            link.textContent = 'Open';
+            document.querySelector('main').prepend(link);
+        });
+        // The page may be laid out so something covers the link; the handler listens on the document.
+        const click = () => page.locator('#canary-modal-link').dispatchEvent('click');
+        const dialog = page.locator('dialog[open]', { hasText: text });
+        const opens = () => dialog.waitFor({ state: 'visible', timeout: WAIT_MS }).then(() => true).catch(() => false);
+        // Twice, as a double click does: it must still open one pop-up.
+        await Promise.all([click(), click()]);
+        if (!await opens()) {
+            record(id, BROKEN, 'clicking a link to a /modals/ page opens nothing');
+            return;
+        }
+        await page.waitForTimeout(1_000);
+        const count = await dialog.count();
+        if (count !== 1) {
+            record(id, BROKEN, `a double click opens ${count} pop-ups`);
+            return;
+        }
+        await dialog.locator('.close-button').click();
+        const closed = await dialog.waitFor({ state: 'detached', timeout: WAIT_MS }).then(() => true).catch(() => false);
+        if (!closed) {
+            record(id, BROKEN, 'the pop-up does not close');
+            return;
+        }
+        await click();
+        if (!await opens()) record(id, BROKEN, 'the pop-up does not open a second time');
+        else if (page.url() !== before) record(id, BROKEN, `the click also left the page, for ${page.url()}`);
+        else record(id, WORKS, 'a link to a /modals/ page opens it in a pop-up, which closes and opens again');
+    } finally {
+        await page.context().close();
+    }
+}
+
 function report() {
     const lines = ['| Patch | Verdict | Detail |', '|---|---|---|'];
     for (const [id, { verdict, detail }] of verdicts) lines.push(`| ${id} | ${verdict} | ${detail} |`);
@@ -279,6 +331,7 @@ async function main() {
         await checkMissingProduct(browser);
         await checkCategorySkeleton(browser);
         await checkProductSkeleton(browser);
+        await checkModalLink(browser);
     } finally {
         await browser.close();
     }

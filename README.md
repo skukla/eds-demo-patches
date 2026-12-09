@@ -25,7 +25,7 @@ citisignal/
 citisignal-b2b/
   code-patches.json         CitiSignal's code patches against the B2B template (+ demo-team blocks)
 b2b/
-  code-patches.json         6 patches against the B2B template
+  code-patches.json         the patches against the B2B template
   runtime-surfaces.json     derived runtime-surface inventory + human residual (ADR-008)
   last-known-good           B2B template SHA storefronts build from
 last-known-good             default canonical SHA (hlxsites). No ledger advances it since
@@ -145,6 +145,12 @@ it builds the same Helix-clean path.
 - **`pdp-empty-data-redirect`** — `scripts/initializers/pdp.js` (C, B). Sends a
   published product page whose SKU no longer exists to the 404 page instead of
   mounting an empty product block.
+
+- **`modal-links-open`** — `scripts/commerce.js` (C, B). Opens a link to a `/modals/`
+  page in a dialog. Adobe's click handler calls `openModal`, which
+  `blocks/modal/modal.js` does not export, so the click did nothing. A page that
+  cannot be shown that way (missing, another store's, another site's) opens as a
+  normal page.
 
 #### Loading skeletons — never a blank page while products load (C, B)
 
@@ -293,6 +299,7 @@ store) in a browser and checks each B2B patch by what it is for:
 | `pdp-empty-data-redirect` | a published product page whose SKU does not exist lands on the 404 page (a real product page, the control, does not) |
 | `plp-search-skeleton` | with the storefront's GraphQL answers held 3 seconds, a category page shows the product-list skeleton before its results, then the results, and adds no history entry |
 | `pdp-loading-skeleton` | with the same hold, a product page shows the product skeleton before the product, and the skeleton is gone once the product renders |
+| `modal-links-open` | a link to a `/modals/` page, added to the home page with its page served here, opens in a pop-up that closes and opens again |
 | `plp-search-url-after-first-result` | none of its own: it keeps Adobe's behaviour, so a check of it would pass without it. The history count in the `plp-search-skeleton` check covers it (proved by serving the first patch alone: one extra entry, broken) |
 
 Every patch is also checked for its replacement text in the file the live site serves.
