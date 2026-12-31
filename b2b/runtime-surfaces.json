@@ -1,0 +1,43 @@
+{
+  "derivedFrom": "160b453e17b41b2a00c05091b17e23a337594a85",
+  "derived": {
+    "fragments": [
+      "/customer/sidebar-fragment"
+    ],
+    "navFooter": [
+      "/footer",
+      "/nav"
+    ],
+    "placeholderSheets": [
+      "placeholders/account",
+      "placeholders/auth",
+      "placeholders/cart",
+      "placeholders/checkout",
+      "placeholders/company",
+      "placeholders/global",
+      "placeholders/order",
+      "placeholders/payment-services",
+      "placeholders/pdp",
+      "placeholders/purchase-order",
+      "placeholders/quick-order",
+      "placeholders/quote-management",
+      "placeholders/recommendations",
+      "placeholders/requisition-list",
+      "placeholders/search",
+      "placeholders/wishlist"
+    ],
+    "customerPages": [
+      "/customer/account",
+      "/customer/login",
+      "/customer/orders",
+      "/customer/sidebar-fragment"
+    ]
+  },
+  "residual": {
+    "spreadsheets": [
+      "/metadata",
+      "/redirects",
+      "/sitemap"
+    ]
+  }
+}
